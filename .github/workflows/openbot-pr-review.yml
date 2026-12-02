@@ -1,0 +1,33 @@
+name: OpenBot PR review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions: {}
+jobs:
+  notify:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send signed event to OpenBot
+        env:
+          URL: ${{ secrets.OPENBOT_WEBHOOK_URL }}
+          OPENBOT_WEBHOOK_SECRET: ${{ secrets.OPENBOT_WEBHOOK_SECRET }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          PRURL: ${{ github.event.pull_request.html_url }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$OPENBOT_WEBHOOK_SECRET" ]; then echo "OpenBot secrets not available (fork PR?); skipping"; exit 0; fi
+          BODY=$(jq -cn --arg repo "$REPO" --argjson pr "$PR" --arg action "$ACTION" \
+            --arg title "$TITLE" --arg head "$HEAD" --arg url "$PRURL" \
+            '{type:"pull_request", data:{repo:$repo, number:$pr, action:$action, title:$title, branch:$head, url:$url}}')
+          TS=$(date +%s); ID=$(openssl rand -hex 16)
+          SIG=$(printf '%s.%s.%s' "$TS" "$ID" "$BODY" | openssl dgst -sha256 -hmac "$OPENBOT_WEBHOOK_SECRET" | sed 's/^.* //')
+          curl -fsS -X POST "$URL" \
+            -H "Content-Type: application/json" \
+            -H "X-OpenBot-Timestamp: $TS" \
+            -H "X-OpenBot-Delivery-Id: $ID" \
+            -H "X-OpenBot-Signature: sha256=$SIG" \
+            --data "$BODY"
