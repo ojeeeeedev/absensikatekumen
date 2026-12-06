@@ -64,7 +64,7 @@ describe('/api/classes', () => {
     const secret = 'my-secret-key';
     process.env.JWT_SECRET = secret;
     process.env.VERCEL_SCRIPT_MAP_JSON = JSON.stringify({
-      SAB: 'https://script.google.com/macros/s/sab-url/exec',
+      URS: 'https://script.google.com/macros/s/urs-url/exec',
       TOM: 'https://script.google.com/macros/s/tom-url/exec',
       YOUR_CLASS_CODE_HERE: 'https://placeholder.url'
     });
@@ -85,9 +85,9 @@ describe('/api/classes', () => {
     expect(res.body.status).toBe('ok');
     
     // Assert that 'YOUR_CLASS_CODE_HERE' is filtered out,
-    // and SAB/TOM names are looked up from classcode.json
+    // and URS/TOM names are looked up from classcode.json
     expect(res.body.classes).toEqual([
-      { code: 'SAB', name: 'Santo Sabinus' },
+      { code: 'URS', name: 'Santa Ursula' },
       { code: 'TOM', name: 'Santo Tomasz' }
     ]);
   });
