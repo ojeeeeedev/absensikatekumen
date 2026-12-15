@@ -3243,7 +3243,9 @@ body[data-active-view="profile"] .nav-tabs::before {
   --nm-act-sh-p: inset 0 0 0 1px var(--nm-act-edge), inset 0 3px 7px rgba(0, 10, 50, 0.45),
                  0 1px 0 var(--nm-act-hi);
 
-  --nm-ok-bg: linear-gradient(180deg, var(--green-10) 0%, var(--green-11) 100%);
+  --nm-ok-bg: linear-gradient(180deg, #1f7a50 0%, #176b47 100%);
+  --nm-ok-text: #ffffff;
+  --nm-ok-ts: 0 1px 1px rgba(0, 40, 20, 0.45);
   --nm-ok-sh: inset 0 0 0 1px #1a6b47, inset 0 1px 0 rgba(255, 255, 255, 0.25),
               inset 0 -2px 2px rgba(0, 30, 15, 0.28), 0 2px 0 #144f35,
               0 6px 12px rgba(33, 131, 88, 0.32);
@@ -3259,6 +3261,9 @@ body[data-active-view="profile"] .nav-tabs::before {
   --nm-act-glow: rgba(112, 162, 255, 0.3);
   --nm-act-hi: rgba(255, 255, 255, 0.4);
   --nm-act-ts: 0 1px 0 rgba(255, 255, 255, 0.3);
+  --nm-ok-bg: linear-gradient(180deg, var(--green-10) 0%, var(--green-11) 100%);
+  --nm-ok-text: #052e1a;
+  --nm-ok-ts: 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 /* ---- Raised surfaces: large ---- */
@@ -3406,7 +3411,7 @@ body[data-active-view="profile"] .nav-tabs::before {
 .upload-confirm-btn:active:not(:disabled) {
   filter: none;
   box-shadow: var(--nm-act-sh-p);
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.98);
 }
 .upload-confirm-btn.uploading:disabled {
   background: var(--nm-act-bg) !important;
@@ -3433,9 +3438,9 @@ body[data-active-view="profile"] .nav-tabs::before {
 .upload-confirm-btn.is-success,
 .upload-confirm-btn.is-success:disabled {
   background: var(--nm-ok-bg) !important;
-  color: #fff !important;
+  color: var(--nm-ok-text) !important;
   box-shadow: var(--nm-ok-sh) !important;
-  text-shadow: 0 1px 1px rgba(0, 40, 20, 0.45) !important;
+  text-shadow: var(--nm-ok-ts) !important;
   line-height: 1.25;
 }
 .btn-check circle { stroke-width: 2; opacity: 0.6; stroke-dasharray: 57; stroke-dashoffset: 57; }
