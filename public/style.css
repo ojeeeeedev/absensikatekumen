@@ -3490,9 +3490,9 @@ body[data-active-view="profile"] .nav-tabs::before {
 .upload-dropzone.dragover {
   background: var(--nm-base);
   border-color: transparent;
-  box-shadow: var(--nm-inset), 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-inset);
 }
-.student-photo-large-frame.is-dragover { box-shadow: var(--nm-inset), 0 0 0 2px var(--primary); }
+.student-photo-large-frame.is-dragover { box-shadow: 0 0 0 2px var(--primary), var(--nm-inset); }
 
 /* ---- Carousel dots: raised bead, 3D blue capsule when active ---- */
 .carousel-dot::before {
@@ -3510,41 +3510,22 @@ body[data-active-view="profile"] .nav-tabs::before {
 }
 
 /* ---- Topic / class selectors before a choice is made ----
-   Same glossy 3D blue and shadow as the login button. No halo, ring or pulse. */
+   Standard grey raised button with a crisp 2px blue outline. No glow, ring animation or pulse. */
 .class-selector-control:not(.has-selection),
 .needs-topic .active-topic-bar,
 .topic-selector-btn-large:not(:disabled) {
-  background: var(--nm-act-bg);
-  color: var(--primary-foreground);
-  border-color: transparent;
-  box-shadow: var(--nm-act-sh);
-  text-shadow: var(--nm-act-ts);
-}
-.class-selector-control:not(.has-selection) .topic-info re-icon,
-.class-selector-control:not(.has-selection) .search-combobox-arrow,
-.class-selector-control:not(.has-selection) #active-topic-name,
-.class-selector-control:not(.has-selection) #class-combobox-value,
-.needs-topic .active-topic-bar .topic-info re-icon,
-.needs-topic .active-topic-bar .search-combobox-arrow,
-.needs-topic .active-topic-bar #active-topic-name { color: var(--primary-foreground); }
-.class-selector-control:not(.has-selection):hover,
-.needs-topic .active-topic-bar:hover,
-.topic-selector-btn-large:not(:disabled):hover {
-  background: var(--nm-act-bg);
-  box-shadow: var(--nm-act-sh);
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-raise);
 }
 @media (hover: hover) and (pointer: fine) {
   .class-selector-control:not(.has-selection):hover,
   .needs-topic .active-topic-bar:hover,
-  .topic-selector-btn-large:not(:disabled):hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .topic-selector-btn-large:not(:disabled):hover { box-shadow: 0 0 0 2px var(--primary), var(--nm-raise-lg); }
 }
 .class-selector-control:not(.has-selection):active:not(:disabled),
 .needs-topic .active-topic-bar:active:not(:disabled),
 .topic-selector-btn-large:active:not(:disabled),
 .class-selector-control:not(.has-selection)[aria-expanded="true"] {
-  filter: none;
-  box-shadow: var(--nm-act-sh-p);
-  transform: translateY(1px);
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-inset);
 }
 
 /* The old pulsing glow ring is removed. */
