@@ -1660,7 +1660,6 @@ a:focus-visible,
   pointer-events: none;
   box-shadow: 0 0 0 6px var(--accent-glow);
   will-change: opacity, transform;
-  animation: pulse-border 2s infinite;
 }
 
 .class-selector-control > * { position: relative; z-index: 1; }
@@ -2801,11 +2800,6 @@ body[data-active-view="profile"] .nav-tabs::before {
 .needs-topic .active-topic-bar {
   border-color: var(--accent);
   box-shadow: 0 0 15px var(--accent-glow);
-}
-
-@keyframes pulse-border {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  70% { opacity: 0; transform: scale(1.035); }
 }
 
 /* =========================================
