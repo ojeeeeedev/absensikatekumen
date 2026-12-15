@@ -628,7 +628,7 @@ button:disabled,
 @keyframes loginLeave {
   to { opacity: 0; transform: translateY(-8px) scale(0.985); }
 }
-#login-section.is-leaving {
+.glass-container.state-auth #login-section.is-leaving {
   animation: loginLeave 160ms var(--ease-out) forwards;
   pointer-events: none;
 }
