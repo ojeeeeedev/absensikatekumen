@@ -581,11 +581,6 @@ button:disabled,
   cursor: pointer; color: var(--text-secondary);
 }
 
-#login-success-icon {
-  position: absolute; top: 50%; right: 3rem; transform: translateY(-50%);
-  color: var(--status-success-text); animation: fadeIn 0.3s;
-}
-
 #login-btn {
   position: relative;
   width: 100%; padding: 0.75rem; background: var(--primary); color: var(--primary-foreground);
@@ -606,6 +601,36 @@ button:disabled,
 }
 #login-btn:hover {
   background: var(--accent-hover);
+}
+/* Sign-in in flight: the button keeps its normal look (not disabled);
+   the arrow is swapped for a spinner and further submits are ignored in JS. */
+#login-btn .btn-spinner {
+  position: absolute;
+  right: 0.95rem;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  color: var(--primary-foreground);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  pointer-events: none;
+}
+#login-btn re-icon {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+#login-btn.is-busy { cursor: progress; }
+#login-btn.is-busy re-icon { opacity: 0; }
+#login-btn.is-busy .btn-spinner { opacity: 1; }
+
+/* Login -> home hand-off: the card leaves with a short lift-and-fade,
+   the shell then enters (see playSignedInTransition in script.js). */
+@keyframes loginLeave {
+  to { opacity: 0; transform: translateY(-8px) scale(0.985); }
+}
+#login-section.is-leaving {
+  animation: loginLeave 160ms var(--ease-out) forwards;
+  pointer-events: none;
 }
 #login-btn:active:not(:disabled) { transform: scale(0.98); }
 
@@ -971,18 +996,6 @@ button:disabled,
 /* =========================================
    SPINNERS
    ========================================= */
-#login-loader {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: var(--overlay-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 9999;
-  justify-content: center;
-  align-items: center;
-}
-
 .spinner {
   width: 28px;
   height: 28px;
