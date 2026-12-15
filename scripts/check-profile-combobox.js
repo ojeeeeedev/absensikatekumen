@@ -151,10 +151,20 @@ try {
   });
   const photoRequestsFor = studentId => profilePhotoRequestUrls.filter(url => new URL(url).searchParams.get('studentId') === studentId).length;
   let uploadedPhotoUrl = '/api/photo?studentId=2026%2FMAL%2F001&uploaded=1';
-  await page.route('**/api/upload-photo', route => route.fulfill({
-    contentType: 'application/json',
-    body: JSON.stringify({ status: 'ok', image: uploadedPhotoUrl })
-  }));
+  let uploadFailure = false;
+  await page.route('**/api/upload-photo', route => {
+    if (uploadFailure) {
+      return route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'error', message: 'temporary upload failure' })
+      });
+    }
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', image: uploadedPhotoUrl })
+    });
+  });
 
   await page.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle' });
   const colorAudit = await page.evaluate(() => {
@@ -779,6 +789,24 @@ try {
   await page.mouse.up();
   if (Number(confirmPressed.match(/^matrix\(([^,]+)/)?.[1] ?? 1) >= 1) throw new Error(`Upload confirm press feedback is incorrect: ${confirmPressed}`);
   await confirmButton.click();
+  await page.waitForFunction(() => document.getElementById('upload-confirm-btn')?.classList.contains('is-success'));
+  const uploadSuccessState = await page.evaluate(() => {
+    const button = document.getElementById('upload-confirm-btn');
+    const successLabel = button?.querySelector('.btn-label-success');
+    const defaultLabel = button?.querySelector('.btn-label');
+    return {
+      hasSuccess: button?.classList.contains('is-success') || false,
+      uploading: button?.classList.contains('uploading') || false,
+      disabled: button?.disabled,
+      successLabelDisplay: successLabel ? getComputedStyle(successLabel).display : '',
+      successLabelAriaHidden: successLabel?.getAttribute('aria-hidden') ?? null,
+      defaultLabelDisplay: defaultLabel ? getComputedStyle(defaultLabel).display : '',
+      successLabelText: successLabel?.textContent.trim() || '',
+    };
+  });
+  if (!uploadSuccessState.hasSuccess || uploadSuccessState.uploading || !uploadSuccessState.disabled || uploadSuccessState.successLabelDisplay === 'none' || uploadSuccessState.defaultLabelDisplay !== 'none' || uploadSuccessState.successLabelAriaHidden !== null || uploadSuccessState.successLabelText !== 'Foto berhasil diunggah') {
+    throw new Error(`Upload success state is incorrect: ${JSON.stringify(uploadSuccessState)}`);
+  }
   await waitForUploadClosed();
   await page.waitForFunction(() => {
     const target = [...document.querySelectorAll('.student-accordion-item')]
@@ -851,7 +879,37 @@ try {
   }
   uploadedPhotoUrl = '/api/photo?studentId=2026%2FMAL%2F003&uploaded=2';
   await waitForUploadOpen(emptyReplacementFrame, emptyReplacementInput, replacementFile);
+  const reopenedUploadState = await page.evaluate(() => {
+    const button = document.getElementById('upload-confirm-btn');
+    const successLabel = button?.querySelector('.btn-label-success');
+    return {
+      hasSuccess: button?.classList.contains('is-success') || false,
+      uploading: button?.classList.contains('uploading') || false,
+      successLabelDisplay: successLabel ? getComputedStyle(successLabel).display : '',
+    };
+  });
+  if (reopenedUploadState.hasSuccess || reopenedUploadState.uploading || reopenedUploadState.successLabelDisplay !== 'none') {
+    throw new Error(`Reopening the upload sheet kept the success state: ${JSON.stringify(reopenedUploadState)}`);
+  }
   await page.locator('#upload-file-input').setInputFiles(replacementFile);
+  uploadFailure = true;
+  await confirmButton.click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast-message')]
+    .some(element => element.textContent.includes('Gagal mengunggah foto')));
+  const uploadErrorState = await page.evaluate(() => {
+    const button = document.getElementById('upload-confirm-btn');
+    const successLabel = button?.querySelector('.btn-label-success');
+    return {
+      hasSuccess: button?.classList.contains('is-success') || false,
+      uploading: button?.classList.contains('uploading') || false,
+      disabled: button?.disabled,
+      successLabelDisplay: successLabel ? getComputedStyle(successLabel).display : '',
+    };
+  });
+  if (uploadErrorState.hasSuccess || uploadErrorState.uploading || uploadErrorState.disabled || uploadErrorState.successLabelDisplay !== 'none') {
+    throw new Error(`Upload error state did not clear the success state: ${JSON.stringify(uploadErrorState)}`);
+  }
+  uploadFailure = false;
   await confirmButton.click();
   await waitForUploadClosed();
   await page.waitForFunction(() => {
