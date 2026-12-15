@@ -135,7 +135,7 @@ window.createProfilePhotoUploader = function createProfilePhotoUploader({ onUplo
     progressBar.style.width = '0%';
     progressWrap.setAttribute('aria-valuenow', '0');
     confirmBtn.disabled = true;
-    confirmBtn.classList.remove('uploading');
+    confirmBtn.classList.remove('uploading', 'is-success');
     closeBtn.disabled = false;
     fileInput.value = '';
 
@@ -273,7 +273,7 @@ window.createProfilePhotoUploader = function createProfilePhotoUploader({ onUplo
   }
 
   function resetUploadControls() {
-    confirmBtn.classList.remove('uploading');
+    confirmBtn.classList.remove('uploading', 'is-success');
     confirmBtn.disabled = !selectedFile;
     closeBtn.disabled = false;
     dropzone.removeAttribute('aria-disabled');
@@ -335,6 +335,8 @@ window.createProfilePhotoUploader = function createProfilePhotoUploader({ onUplo
     }
 
     setProgress(100);
+    confirmBtn.classList.remove('uploading');
+    confirmBtn.classList.add('is-success');
     showToast('Foto berhasil diunggah! ✓', 'success');
     // Always update the student this upload was for, even if the sheet was closed.
     onUploaded?.({ studentId, image: data.image });

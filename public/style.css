@@ -3212,3 +3212,329 @@ body[data-active-view="profile"] .nav-tabs::before {
     opacity: 0.92;
   }
 }
+
+
+/* =========================================
+   NEUMORPHIC BUTTON SYSTEM
+   Raised = default, lifted = hover, inset = pressed,
+   glossy 3D primary blue (light from the top) = primary / active,
+   flat = disabled. Squircle corners where `corner-shape` is supported.
+   Kept as one block so it can be reviewed or reverted as a unit.
+   ========================================= */
+:root {
+  --nm-base: #ebe8e1;
+  --nm-light: #ffffff;
+  --nm-dark: #c9c4b8;
+  --nm-raise: 6px 6px 12px var(--nm-dark), -6px -6px 12px var(--nm-light);
+  --nm-raise-sm: 3px 3px 6px var(--nm-dark), -3px -3px 6px var(--nm-light);
+  --nm-raise-lg: 9px 9px 18px var(--nm-dark), -9px -9px 18px var(--nm-light);
+  --nm-inset: inset 4px 4px 8px var(--nm-dark), inset -4px -4px 8px var(--nm-light);
+
+  --nm-act-top: #3059ad;
+  --nm-act-edge: #14306f;
+  --nm-act-lip: #0e2352;
+  --nm-act-glow: rgba(29, 63, 143, 0.34);
+  --nm-act-hi: rgba(255, 255, 255, 0.22);
+  --nm-act-ts: 0 1px 1px rgba(8, 20, 60, 0.5);
+  --nm-act-bg: linear-gradient(180deg, var(--nm-act-top) 0%, var(--primary) 100%);
+  --nm-act-sh: inset 0 0 0 1px var(--nm-act-edge), inset 0 1px 0 var(--nm-act-hi),
+               inset 0 -2px 2px rgba(0, 10, 40, 0.28), 0 2px 0 var(--nm-act-lip),
+               0 6px 12px var(--nm-act-glow);
+  --nm-act-sh-p: inset 0 0 0 1px var(--nm-act-edge), inset 0 3px 7px rgba(0, 10, 50, 0.45),
+                 0 1px 0 var(--nm-act-hi);
+
+  --nm-ok-bg: linear-gradient(180deg, var(--green-10) 0%, var(--green-11) 100%);
+  --nm-ok-sh: inset 0 0 0 1px #1a6b47, inset 0 1px 0 rgba(255, 255, 255, 0.25),
+              inset 0 -2px 2px rgba(0, 30, 15, 0.28), 0 2px 0 #144f35,
+              0 6px 12px rgba(33, 131, 88, 0.32);
+}
+
+[data-theme="dark"] {
+  --nm-base: #242424;
+  --nm-light: #323232;
+  --nm-dark: #141414;
+  --nm-act-top: #8fb6ff;
+  --nm-act-edge: #4b80e2;
+  --nm-act-lip: #2c56a5;
+  --nm-act-glow: rgba(112, 162, 255, 0.3);
+  --nm-act-hi: rgba(255, 255, 255, 0.4);
+  --nm-act-ts: 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ---- Raised surfaces: large ---- */
+.nav-item.logout-btn,
+.topic-selector-btn-large,
+.active-topic-bar,
+.class-selector-control.has-selection {
+  background: var(--nm-base);
+  border-color: transparent;
+  box-shadow: var(--nm-raise);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---- Raised surfaces: small ---- */
+.carousel-nav-btn,
+.history-dismiss-btn,
+.upload-preview-close,
+.toast-action,
+.toast-dismiss,
+.camera-retry-btn,
+.student-photo-large-frame {
+  background: var(--nm-base);
+  border-color: transparent;
+  box-shadow: var(--nm-raise-sm);
+}
+
+.topic-selector-btn-large { border-style: solid; }
+
+/* Hover colours reset everywhere (no sticky tint on touch); the lift is hover-only. */
+.nav-item.logout-btn:hover,
+.topic-selector-btn-large:hover,
+.active-topic-bar:hover,
+.class-selector-control.has-selection:hover,
+.carousel-nav-btn:hover,
+.history-dismiss-btn:hover,
+.upload-preview-close:hover,
+.toast-action:hover,
+.toast-dismiss:hover {
+  background: var(--nm-base);
+  border-color: transparent;
+  transform: none;
+  opacity: 1;
+}
+.nav-item.logout-btn:hover { color: var(--status-duplicate-text); }
+.upload-preview-close:hover { color: var(--destructive); }
+.toast-dismiss:hover { color: var(--foreground); }
+.carousel-nav-btn:hover { color: var(--accent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-item.logout-btn:hover,
+  .topic-selector-btn-large:hover,
+  .active-topic-bar:hover,
+  .class-selector-control.has-selection:hover { box-shadow: var(--nm-raise-lg); transform: translateY(-1px); }
+  .carousel-nav-btn:hover,
+  .history-dismiss-btn:hover,
+  .upload-preview-close:hover,
+  .toast-action:hover,
+  .toast-dismiss:hover,
+  .camera-retry-btn:hover { box-shadow: var(--nm-raise); }
+}
+
+/* Pressed = sinks in. */
+.nav-item.logout-btn:active,
+.topic-selector-btn-large:active:not(:disabled),
+.active-topic-bar:active:not(:disabled),
+.carousel-nav-btn:active,
+.history-dismiss-btn:active,
+.upload-preview-close:active,
+.toast-action:active,
+.toast-dismiss:active,
+.camera-retry-btn:active {
+  box-shadow: var(--nm-inset);
+  transform: scale(0.98);
+}
+.search-combobox-trigger[aria-expanded="true"] { box-shadow: var(--nm-inset); }
+
+/* Disabled = flat, no shadow. Listed one by one so each keeps its own specificity. */
+.nav-item.logout-btn:disabled,
+.topic-selector-btn-large:disabled,
+.active-topic-bar:disabled,
+.carousel-nav-btn:disabled,
+.history-dismiss-btn:disabled,
+.upload-preview-close:disabled,
+.toast-action:disabled,
+.camera-retry-btn:disabled,
+#login-btn:disabled,
+.upload-confirm-btn:disabled {
+  background: var(--nm-base) !important;
+  color: var(--slate-9) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* ---- Icon buttons become round discs ---- */
+.carousel-nav-btn { min-height: 36px; border-radius: 50%; }
+.history-dismiss-btn {
+  top: 4px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.history-dismiss-btn::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; }
+.upload-preview-close { width: 40px; height: 40px; min-height: 40px; margin: auto; }
+.toast-dismiss { right: 6px; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; }
+.toast-action { border: 0; }
+
+/* Camera retry: previously an inline style string in script.js. */
+.camera-retry-btn {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--status-duplicate-text);
+  font: inherit;
+  cursor: pointer;
+  transition: box-shadow var(--duration-normal) var(--ease-standard), transform var(--duration-fast) var(--ease-out);
+}
+
+/* ---- Primary: glossy 3D blue ---- */
+#login-btn,
+.upload-confirm-btn {
+  border: 0;
+  background: var(--nm-act-bg);
+  color: var(--primary-foreground);
+  box-shadow: var(--nm-act-sh);
+  text-shadow: var(--nm-act-ts);
+}
+#login-btn:hover,
+.upload-confirm-btn:hover {
+  background: var(--nm-act-bg);
+  box-shadow: var(--nm-act-sh);
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #login-btn:hover,
+  .upload-confirm-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+}
+#login-btn:active:not(:disabled),
+.upload-confirm-btn:active:not(:disabled) {
+  filter: none;
+  box-shadow: var(--nm-act-sh-p);
+  transform: translateY(1px);
+}
+.upload-confirm-btn.uploading:disabled {
+  background: var(--nm-act-bg) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: var(--nm-act-sh-p) !important;
+}
+
+/* Upload success: "Foto berhasil diunggah" with a self-drawing check. */
+.upload-confirm-btn .btn-check,
+.upload-confirm-btn .btn-label-success { display: none; }
+.upload-confirm-btn .btn-check {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.upload-confirm-btn.is-success .btn-label,
+.upload-confirm-btn.is-success .btn-spinner { display: none; }
+.upload-confirm-btn.is-success .btn-label-success { display: inline; }
+.upload-confirm-btn.is-success .btn-check { display: block; animation: btnCheckPop 300ms var(--ease-out) both; }
+.upload-confirm-btn.is-success,
+.upload-confirm-btn.is-success:disabled {
+  background: var(--nm-ok-bg) !important;
+  color: #fff !important;
+  box-shadow: var(--nm-ok-sh) !important;
+  text-shadow: 0 1px 1px rgba(0, 40, 20, 0.45) !important;
+  line-height: 1.25;
+}
+.btn-check circle { stroke-width: 2; opacity: 0.6; stroke-dasharray: 57; stroke-dashoffset: 57; }
+.btn-check path { stroke-width: 2.6; stroke-dasharray: 16; stroke-dashoffset: 16; }
+.is-success .btn-check circle { animation: btnCheckDraw 300ms var(--ease-out) forwards; }
+.is-success .btn-check path { animation: btnCheckDraw 240ms 140ms var(--ease-out) forwards; }
+@keyframes btnCheckDraw { to { stroke-dashoffset: 0; } }
+@keyframes btnCheckPop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---- Nav tabs: inset track, 3D blue thumb ---- */
+.nav-tabs {
+  background: var(--nm-base);
+  border-color: transparent;
+  box-shadow: var(--nm-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.nav-tabs::before {
+  background: var(--nm-act-bg);
+  box-shadow: var(--nm-act-sh);
+}
+
+/* ---- Combobox options: flat, raised on hover, 3D blue when selected ---- */
+.search-combobox-option:hover,
+.search-combobox-option:focus-visible {
+  background: var(--nm-base);
+  box-shadow: var(--nm-raise-sm);
+}
+.search-combobox-option:focus-visible { box-shadow: var(--nm-raise-sm), inset 0 0 0 2px var(--marian-8); }
+.search-combobox-option:active { box-shadow: var(--nm-inset); }
+.search-combobox-option[aria-selected="true"] {
+  background: var(--nm-act-bg);
+  color: var(--primary-foreground);
+  box-shadow: var(--nm-act-sh);
+  text-shadow: var(--nm-act-ts);
+}
+.search-combobox-option[aria-selected="true"] .search-combobox-check { color: var(--primary-foreground); }
+
+/* ---- Dropzone: inset well; photo frame: raised, sinks on drag-over ---- */
+.upload-dropzone {
+  background: var(--nm-base);
+  border-color: transparent;
+  box-shadow: var(--nm-inset);
+}
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+  background: var(--nm-base);
+  border-color: transparent;
+  box-shadow: var(--nm-inset), 0 0 0 2px var(--primary);
+}
+.student-photo-large-frame.is-dragover { box-shadow: var(--nm-inset), 0 0 0 2px var(--primary); }
+
+/* ---- Carousel dots: raised bead, 3D blue capsule when active ---- */
+.carousel-dot::before {
+  width: 10px;
+  height: 10px;
+  background: var(--nm-base);
+  opacity: 1;
+  box-shadow: 2px 2px 4px var(--nm-dark), -2px -2px 4px var(--nm-light);
+}
+.carousel-dot.active::before,
+.carousel-dot:focus-visible::before {
+  width: 20px;
+  background: var(--nm-act-bg);
+  box-shadow: inset 0 0 0 1px var(--nm-act-edge), inset 0 1px 0 var(--nm-act-hi);
+}
+
+/* ---- Squircle corners (Chromium 139+; others keep the plain radii) ---- */
+@supports (corner-shape: squircle) {
+  #login-btn,
+  .upload-confirm-btn,
+  .nav-tabs,
+  .nav-tabs::before,
+  .nav-item.logout-btn,
+  .topic-selector-btn-large,
+  .active-topic-bar,
+  .search-combobox-option,
+  .upload-dropzone,
+  .student-photo-large-frame,
+  .toast-action,
+  .carousel-nav-btn,
+  .history-dismiss-btn,
+  .upload-preview-close,
+  .toast-dismiss,
+  .camera-retry-btn { corner-shape: squircle; }
+
+  #login-btn { border-radius: 18px; }
+  .upload-confirm-btn { border-radius: 16px; }
+  .nav-tabs { border-radius: 20px; }
+  .nav-tabs::before { border-radius: 16px; }
+  .nav-item.logout-btn { border-radius: 18px; }
+  .topic-selector-btn-large { border-radius: 22px; }
+  .active-topic-bar { border-radius: 16px; }
+  .search-combobox-option { border-radius: 18px; }
+  .upload-dropzone { border-radius: 26px; }
+  .student-photo-large-frame { border-radius: 18px; }
+  .toast-action { border-radius: 14px; }
+  .carousel-nav-btn,
+  .history-dismiss-btn,
+  .upload-preview-close,
+  .toast-dismiss { border-radius: 36%; }
+}
