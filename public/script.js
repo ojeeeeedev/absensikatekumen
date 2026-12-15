@@ -1230,7 +1230,7 @@ async function startScanner() {
       const message = denied
         ? 'Izin kamera ditolak.<br>Izinkan akses kamera di pengaturan browser.'
         : 'Kamera tidak tersedia<br>atau sedang dipakai aplikasi lain.';
-      loader.innerHTML = `<div class="camera-error" role="alert" style="color:var(--status-duplicate-text); text-align:center; padding:10px;">${message}<br><button type="button" class="camera-retry-btn" style="margin-top:12px; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid currentColor; background:transparent; color:inherit; font:inherit; cursor:pointer;">Coba lagi</button></div>`;
+      loader.innerHTML = `<div class="camera-error" role="alert" style="color:var(--status-duplicate-text); text-align:center; padding:10px;">${message}<br><button type="button" class="camera-retry-btn">Coba lagi</button></div>`;
       loader.querySelector('.camera-retry-btn')?.addEventListener('click', () => startScanner());
     }
   });
