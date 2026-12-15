@@ -3505,8 +3505,8 @@ body[data-active-view="profile"] .nav-tabs::before {
 
 /* ---- Attention without glow ----
    The control the user must act on next (no topic / class chosen yet) becomes the
-   one glossy 3D blue control on screen. Its halo is a crisp 2px ring that plays
-   three times and rests, replacing the blurred accent glow and endless pulse. */
+   one glossy 3D blue control on screen. No halo or pulse: the raised, active
+   look is the cue. */
 .class-selector-control:not(.has-selection),
 .needs-topic .active-topic-bar,
 .topic-selector-btn-large:not(:disabled) {
@@ -3535,14 +3535,11 @@ body[data-active-view="profile"] .nav-tabs::before {
   .needs-topic .active-topic-bar:hover,
   .topic-selector-btn-large:not(:disabled):hover { filter: brightness(1.07); }
 }
+/* Remove the old pulsing glow ring entirely. */
 .class-selector-control::after {
-  box-shadow: 0 0 0 2px var(--primary);
+  animation: none;
+  box-shadow: none;
   will-change: auto;
-  animation: nmAttentionRing 1.6s var(--ease-out) 3;
-}
-@keyframes nmAttentionRing {
-  from { opacity: 0.7; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.05); }
 }
 
 /* ---- Squircle corners (Chromium 139+; others keep the plain radii) ---- */
@@ -3554,7 +3551,6 @@ body[data-active-view="profile"] .nav-tabs::before {
   .nav-item.logout-btn,
   .topic-selector-btn-large,
   .active-topic-bar,
-  .class-selector-control::after,
   .search-combobox-option,
   .upload-dropzone,
   .student-photo-large-frame,
