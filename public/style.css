@@ -3233,20 +3233,20 @@ body[data-active-view="profile"] .nav-tabs::before {
   --nm-act-top: #3059ad;
   --nm-act-edge: #14306f;
   --nm-act-lip: #0e2352;
-  --nm-act-glow: rgba(29, 63, 143, 0.34);
+  --nm-act-drop: 0 5px 10px rgba(10, 20, 50, 0.26);
   --nm-act-hi: rgba(255, 255, 255, 0.22);
   --nm-act-ts: 0 1px 1px rgba(8, 20, 60, 0.5);
   --nm-act-bg: linear-gradient(180deg, var(--nm-act-top) 0%, var(--primary) 100%);
   --nm-act-sh: inset 0 0 0 1px var(--nm-act-edge), inset 0 1px 0 var(--nm-act-hi),
                inset 0 -2px 2px rgba(0, 10, 40, 0.28), 0 2px 0 var(--nm-act-lip),
-               0 6px 12px var(--nm-act-glow);
+               var(--nm-act-drop);
   --nm-act-sh-p: inset 0 0 0 1px var(--nm-act-edge), inset 0 3px 7px rgba(0, 10, 50, 0.45),
                  0 1px 0 var(--nm-act-hi);
 
   --nm-ok-bg: linear-gradient(180deg, var(--green-10) 0%, var(--green-11) 100%);
   --nm-ok-sh: inset 0 0 0 1px #1a6b47, inset 0 1px 0 rgba(255, 255, 255, 0.25),
               inset 0 -2px 2px rgba(0, 30, 15, 0.28), 0 2px 0 #144f35,
-              0 6px 12px rgba(33, 131, 88, 0.32);
+              0 5px 10px rgba(0, 30, 15, 0.3);
 }
 
 [data-theme="dark"] {
@@ -3256,7 +3256,7 @@ body[data-active-view="profile"] .nav-tabs::before {
   --nm-act-top: #8fb6ff;
   --nm-act-edge: #4b80e2;
   --nm-act-lip: #2c56a5;
-  --nm-act-glow: rgba(112, 162, 255, 0.3);
+  --nm-act-drop: 0 5px 10px rgba(0, 0, 0, 0.55);
   --nm-act-hi: rgba(255, 255, 255, 0.4);
   --nm-act-ts: 0 1px 0 rgba(255, 255, 255, 0.3);
 }
@@ -3265,7 +3265,9 @@ body[data-active-view="profile"] .nav-tabs::before {
 .nav-item.logout-btn,
 .topic-selector-btn-large,
 .active-topic-bar,
-.class-selector-control.has-selection {
+.class-selector-control,
+.class-selector-control.has-selection,
+.needs-topic .active-topic-bar {
   background: var(--nm-base);
   border-color: transparent;
   box-shadow: var(--nm-raise);
@@ -3292,7 +3294,9 @@ body[data-active-view="profile"] .nav-tabs::before {
 .nav-item.logout-btn:hover,
 .topic-selector-btn-large:hover,
 .active-topic-bar:hover,
+.class-selector-control:hover,
 .class-selector-control.has-selection:hover,
+.needs-topic .active-topic-bar:hover,
 .carousel-nav-btn:hover,
 .history-dismiss-btn:hover,
 .upload-preview-close:hover,
@@ -3312,7 +3316,9 @@ body[data-active-view="profile"] .nav-tabs::before {
   .nav-item.logout-btn:hover,
   .topic-selector-btn-large:hover,
   .active-topic-bar:hover,
-  .class-selector-control.has-selection:hover { box-shadow: var(--nm-raise-lg); transform: translateY(-1px); }
+  .class-selector-control:hover,
+  .class-selector-control.has-selection:hover,
+  .needs-topic .active-topic-bar:hover { box-shadow: var(--nm-raise-lg); transform: translateY(-1px); }
   .carousel-nav-btn:hover,
   .history-dismiss-btn:hover,
   .upload-preview-close:hover,
@@ -3484,9 +3490,9 @@ body[data-active-view="profile"] .nav-tabs::before {
 .upload-dropzone.dragover {
   background: var(--nm-base);
   border-color: transparent;
-  box-shadow: var(--nm-inset), 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-inset);
 }
-.student-photo-large-frame.is-dragover { box-shadow: var(--nm-inset), 0 0 0 2px var(--primary); }
+.student-photo-large-frame.is-dragover { box-shadow: 0 0 0 2px var(--primary), var(--nm-inset); }
 
 /* ---- Carousel dots: raised bead, 3D blue capsule when active ---- */
 .carousel-dot::before {
@@ -3501,6 +3507,32 @@ body[data-active-view="profile"] .nav-tabs::before {
   width: 20px;
   background: var(--nm-act-bg);
   box-shadow: inset 0 0 0 1px var(--nm-act-edge), inset 0 1px 0 var(--nm-act-hi);
+}
+
+/* ---- Topic / class selectors before a choice is made ----
+   Standard grey raised button with a crisp 2px blue outline. No glow, ring animation or pulse. */
+.class-selector-control:not(.has-selection),
+.needs-topic .active-topic-bar,
+.topic-selector-btn-large:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-raise);
+}
+@media (hover: hover) and (pointer: fine) {
+  .class-selector-control:not(.has-selection):hover,
+  .needs-topic .active-topic-bar:hover,
+  .topic-selector-btn-large:not(:disabled):hover { box-shadow: 0 0 0 2px var(--primary), var(--nm-raise-lg); }
+}
+.class-selector-control:not(.has-selection):active:not(:disabled),
+.needs-topic .active-topic-bar:active:not(:disabled),
+.topic-selector-btn-large:active:not(:disabled),
+.class-selector-control:not(.has-selection)[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--primary), var(--nm-inset);
+}
+
+/* The old pulsing glow ring is removed. */
+.class-selector-control::after {
+  animation: none;
+  box-shadow: none;
+  will-change: auto;
 }
 
 /* ---- Squircle corners (Chromium 139+; others keep the plain radii) ---- */
