@@ -28,11 +28,6 @@
 
   <body>
 
-    <!-- Loading screen for login -->
-    <div id="login-loader" style="display: none;">
-      <app-spinner class="app-spinner spinner" aria-hidden="true"></app-spinner>
-    </div>
-
     <nav class="app-nav" id="app-nav" style="display: none;" aria-label="Navigasi utama">
       <div class="nav-tabs">
         <a href="/" class="nav-item active" data-app-view="scan" aria-current="page">
@@ -100,12 +95,12 @@
         <div class="input-wrapper">
           <label for="login-input" class="sr-only">Password</label>
           <input type="password" id="login-input" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter') handleLogin()" oninput="hideLoginError()">
-          <re-icon id="login-success-icon" icon="check" style="display: none;" decorative></re-icon>
           <re-icon id="password-toggle" icon="eye-off2" class="password-toggle-icon" onclick="togglePasswordVisibility()" role="button" tabindex="0" aria-label="Tampilkan password" aria-pressed="false" onkeydown="if(event.key === ' ' || event.key === 'Enter') { event.preventDefault(); togglePasswordVisibility(); }"></re-icon>
         </div>
         <button id="login-btn" onclick="handleLogin()">
           <span>Masuk</span>
           <re-icon data-icon-slot="login4" icon="login4" decorative weight="filled"></re-icon>
+          <app-spinner class="app-spinner btn-spinner" aria-hidden="true"></app-spinner>
         </button>
         <div id="login-footer">
           <a href="https://wa.link/3yg0ug">Lupa password?</a>

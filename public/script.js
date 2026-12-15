@@ -328,8 +328,6 @@ window.handleLogin = async function() {
   const loginButton = document.getElementById('login-btn');
   const secret = input.value;
   const errorBox = document.getElementById('login-error-box');
-  const successIcon = document.getElementById('login-success-icon');
-  const loginLoader = document.getElementById('login-loader');
 
   if (!secret) {
     errorBox.textContent = 'Password tidak boleh kosong.';
@@ -339,7 +337,9 @@ window.handleLogin = async function() {
 
   window.hideLoginError();
   loginInFlight = true;
-  if (loginButton) loginButton.disabled = true;
+  // The button is not disabled: loginInFlight blocks re-submits and the
+  // spinner (is-busy) is the only feedback, so it never flashes the grey disabled style.
+  loginButton?.classList.add('is-busy');
   input.setAttribute('aria-busy', 'true');
 
   const showLoginError = (message) => {
@@ -350,7 +350,7 @@ window.handleLogin = async function() {
   };
   const release = () => {
     loginInFlight = false;
-    if (loginButton) loginButton.disabled = false;
+    loginButton?.classList.remove('is-busy');
     input.removeAttribute('aria-busy');
   };
 
@@ -382,21 +382,39 @@ window.handleLogin = async function() {
   // Clear the shared secret so it is not left in the field (or shown) later.
   input.value = '';
   input.type = 'password';
-  successIcon.style.display = 'block';
 
-  setTimeout(() => {
-    successIcon.style.display = 'none';
-    loginLoader.style.display = 'flex';
+  await playSignedInTransition(async () => {
+    window.checkTopicExpiry?.();
+    initializeApp();
+    restoreSavedTopic();
+    await window.navigateToAppView('scan', { historyMode: 'replace', focus: false });
+  });
+  release();
+}
 
-    setTimeout(() => {
-      loginLoader.style.display = 'none';
-      window.checkTopicExpiry?.();
-      initializeApp();
-      restoreSavedTopic();
-      window.navigateToAppView('scan', { historyMode: 'replace', focus: false });
-      release();
-    }, 250);
-  }, 800);
+/**
+ * Login -> home hand-off. The login card lifts and fades out (160ms), then
+ * `enterApp` swaps the state; applyAppView() already animates the container
+ * height and the view entry, and the header/nav fade in alongside them.
+ */
+async function playSignedInTransition(enterApp) {
+  const loginSection = document.getElementById('login-section');
+  loginSection?.classList.add('is-leaving');
+  if (loginSection) {
+    await Promise.allSettled(loginSection.getAnimations().map(animation => animation.finished));
+  }
+  try {
+    await enterApp();
+  } finally {
+    loginSection?.classList.remove('is-leaving');
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ['app-shell-header', 'app-nav'].forEach(id => {
+    document.getElementById(id)?.animate(
+      [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+    );
+  });
 }
 
 
