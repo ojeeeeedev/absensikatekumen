@@ -340,6 +340,7 @@ window.handleLogin = async function() {
   // The button is not disabled: loginInFlight blocks re-submits and the
   // spinner (is-busy) is the only feedback, so it never flashes the grey disabled style.
   loginButton?.classList.add('is-busy');
+  loginButton?.setAttribute('aria-busy', 'true');
   input.setAttribute('aria-busy', 'true');
 
   const showLoginError = (message) => {
@@ -351,6 +352,7 @@ window.handleLogin = async function() {
   const release = () => {
     loginInFlight = false;
     loginButton?.classList.remove('is-busy');
+    loginButton?.removeAttribute('aria-busy');
     input.removeAttribute('aria-busy');
   };
 
@@ -383,13 +385,16 @@ window.handleLogin = async function() {
   input.value = '';
   input.type = 'password';
 
-  await playSignedInTransition(async () => {
-    window.checkTopicExpiry?.();
-    initializeApp();
-    restoreSavedTopic();
-    await window.navigateToAppView('scan', { historyMode: 'replace', focus: false });
-  });
-  release();
+  try {
+    await playSignedInTransition(async () => {
+      window.checkTopicExpiry?.();
+      initializeApp();
+      restoreSavedTopic();
+      await window.navigateToAppView('scan', { historyMode: 'replace', focus: false });
+    });
+  } finally {
+    release();
+  }
 }
 
 /**
